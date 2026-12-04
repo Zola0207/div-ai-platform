@@ -1,22 +1,67 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { SitePreview, type Booking, type SiteDraft } from './site-preview';
 import SiteApp from './site-app';
+import { CartButton, ShopCart, useShopCart } from './shop-cart';
 
 export default function PublicSite({
   draft,
   siteId,
   slug,
   initialBookings,
+  cardEnabled = false,
 }: {
   draft: SiteDraft;
   siteId: string;
   slug: string;
   initialBookings: Booking[];
+  cardEnabled?: boolean;
 }) {
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState('');
+  const { items, add, setQty, remove, clear } = useShopCart(slug);
+
+  const { count, total } = useMemo(() => {
+    const catalog = Array.isArray(draft.products) ? draft.products : [];
+    return items.reduce((acc, item) => {
+      const product = catalog.find((entry) => entry.id === item.id);
+      if (!product) return acc;
+      return { count: acc.count + item.qty, total: acc.total + product.price * item.qty };
+    }, { count: 0, total: 0 });
+  }, [draft.products, items]);
+
+  // Povratak sa plaćanja karticom: provera ide na server, ne u pregledaču.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('sesija');
+    if (!sessionId) return;
+
+    void (async () => {
+      try {
+        const res = await fetch('/api/shop/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId }),
+        });
+        const data = (await res.json()) as { paid?: boolean; orderNumber?: string };
+        if (data.paid && data.orderNumber) {
+          clear();
+          setPaymentNotice(data.orderNumber);
+          setCartOpen(true);
+        }
+      } catch {
+        // Ako provera padne, porudžbina i dalje postoji — vlasnik je vidi.
+      } finally {
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('placeno');
+        clean.searchParams.delete('sesija');
+        window.history.replaceState({}, '', `${clean.pathname}${clean.search}${clean.hash}`);
+      }
+    })();
+  }, [clear]);
 
   // Jedna poseta po sesiji po sajtu — bez kolačića i bez ličnih podataka.
   useEffect(() => {
@@ -91,6 +136,11 @@ export default function PublicSite({
     }
   };
 
+  const openCart = () => {
+    setPaymentNotice('');
+    setCartOpen(true);
+  };
+
   return (
     <>
       <SitePreview
@@ -99,7 +149,25 @@ export default function PublicSite({
         bookingMessage={bookingMessage}
         bookings={bookings}
         variant="page"
+        onAddToCart={add}
       />
+      {draft.products.length > 0 && (
+        <>
+          <CartButton count={count} total={total} accent={draft.accentColor} onOpen={openCart} />
+          <ShopCart
+            draft={draft}
+            slug={slug}
+            open={cartOpen}
+            onClose={() => setCartOpen(false)}
+            items={items}
+            setQty={setQty}
+            remove={remove}
+            clear={clear}
+            cardEnabled={cardEnabled}
+            paymentNotice={paymentNotice}
+          />
+        </>
+      )}
       <SiteApp slug={slug} name={draft.businessName} accent={draft.accentColor} />
     </>
   );

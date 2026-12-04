@@ -7,6 +7,7 @@ import { PLANS, planName, siteLimitForPlan } from '@/lib/plans';
 import type { AiSiteContent } from '@/lib/ai';
 import { SitePreview, LAYOUTS, type LayoutId } from '@/components/site-preview';
 import LeadsPanel, { type LeadItem } from '@/components/leads-panel';
+import OrdersPanel from '@/components/orders-panel';
 import AnalyticsPanel from '@/components/analytics-panel';
 import type { SiteRecord } from '@/lib/sites';
 import { isBrokenImageUrl } from '@/lib/image-urls';
@@ -17,9 +18,9 @@ import AuthScreen from './auth-screen';
 import PricingScreen from './pricing-screen';
 
 type BookingType = 'appointment' | 'reservation' | 'group' | 'consultation' | 'quote';
-type BlockId = 'hero' | 'about' | 'services' | 'gallery' | 'reviews' | 'faq' | 'hours' | 'booking' | 'map' | 'contact';
+type BlockId = 'hero' | 'about' | 'services' | 'products' | 'gallery' | 'reviews' | 'faq' | 'hours' | 'booking' | 'map' | 'contact';
 type CategoryId = 'beauty' | 'auto' | 'hospitality' | 'health' | 'fitness' | 'education' | 'home' | 'professional' | 'retail' | 'other';
-type Screen = 'home' | 'editor' | 'bookings' | 'analytics' | 'pricing' | 'auth' | 'account';
+type Screen = 'home' | 'editor' | 'bookings' | 'orders' | 'analytics' | 'pricing' | 'auth' | 'account';
 
 type Service = {
   name: string;
@@ -33,6 +34,16 @@ type Review = {
   name: string;
   text: string;
   rating: number;
+};
+
+type Product = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl?: string;
+  badge?: string;
+  inStock?: boolean;
 };
 
 type Faq = {
@@ -82,6 +93,7 @@ type SiteDraft = {
   accentColor: string;
   layoutId?: LayoutId;
   services: Service[];
+  products: Product[];
   reviews: Review[];
   faq: Faq[];
   gallery: GalleryItem[];
@@ -152,10 +164,24 @@ const categories: { id: CategoryId; label: string; icon: string }[] = [
   { id: 'other', label: 'Druga delatnost', icon: '✨' },
 ];
 
+// Izdvojeni šabloni na početnoj: po jedan iz svake glavne delatnosti, da se
+// odmah vidi raznolikost bez zida od 60 kartica.
+const FEATURED_TEMPLATES = [
+  'salon',
+  'mechanic',
+  'restaurant',
+  'dentist',
+  'gym',
+  'accounting',
+  'clothes',
+  'electrician',
+];
+
 const blockOptions: { id: BlockId; label: string; description: string }[] = [
   { id: 'hero', label: 'Naslovna sekcija', description: 'Prvi utisak i glavno dugme' },
   { id: 'about', label: 'O nama', description: 'Kratko predstavljanje biznisa' },
   { id: 'services', label: 'Usluge i cene', description: 'Ponuda koju klijenti pregledaju' },
+  { id: 'products', label: 'Proizvodi (prodavnica)', description: 'Katalog sa korpom i poručivanjem' },
   { id: 'gallery', label: 'Galerija', description: 'Prostor za fotografije radova' },
   { id: 'reviews', label: 'Recenzije', description: 'Utisci zadovoljnih klijenata' },
   { id: 'faq', label: 'Česta pitanja', description: 'Odgovori koji smanjuju pozive' },
@@ -271,6 +297,7 @@ type PresetSeed = {
   bookingType: BookingType;
   layout?: LayoutId;
   services: Service[];
+  products?: Product[];
   reviews?: Review[];
   faq?: Faq[];
   gallery?: GalleryItem[];
@@ -531,6 +558,8 @@ type CompactPreset = {
   booking: BookingType;
   layout?: LayoutId;
   services: [string, string, string][];
+  products?: [string, string, number][];
+  blocks?: BlockId[];
 };
 
 function compactPreset(input: CompactPreset): PresetSeed {
@@ -550,6 +579,14 @@ function compactPreset(input: CompactPreset): PresetSeed {
     bookingType: input.booking,
     layout: input.layout,
     services: input.services.map(([name, description, price]) => ({ name, description, price })),
+    products: (input.products ?? []).map(([name, description, price], index) => ({
+      id: `${input.id}-p${index + 1}`,
+      name,
+      description,
+      price,
+      inStock: true,
+    })),
+    blocks: input.blocks,
   };
 }
 
@@ -964,6 +1001,12 @@ const extraPresets: PresetSeed[] = [
       ['Muška kolekcija', 'Košulje, pantalone i jakne.', 'od 3.500 RSD'],
       ['Dodaci', 'Tašne, kaiševi i nakit.', 'od 1.500 RSD'],
     ],
+    products: [
+      ['Lanena košulja', 'Opušten kroj, prirodan materijal.', 4490],
+      ['Midi suknja', 'Srednja dužina, svakodnevna.', 3990],
+      ['Kožna tašna', 'Ručni rad, ograničena serija.', 8900],
+    ],
+    blocks: ['hero', 'products', 'gallery', 'about', 'services', 'reviews', 'faq', 'hours', 'booking', 'map', 'contact'],
   }),
   compactPreset({
     id: 'bookstore', name: 'Knjižara', category: 'retail', icon: '📚',
@@ -977,6 +1020,12 @@ const extraPresets: PresetSeed[] = [
       ['Školski pribor', 'Sveske, olovke i oprema.', 'od 100 RSD'],
       ['Pokloni', 'Ideje za svaku priliku.', 'od 500 RSD'],
     ],
+    products: [
+      ['Roman „Na Drini ćuprija“', 'Ivo Andrić, tvrdi povez.', 1890],
+      ['Sveska A5, tačkasta', 'Za pisanje i skiciranje.', 690],
+      ['Poklon paket', 'Knjiga, blok i čestitka.', 2500],
+    ],
+    blocks: ['hero', 'products', 'gallery', 'about', 'services', 'reviews', 'faq', 'hours', 'booking', 'map', 'contact'],
   }),
   compactPreset({
     id: 'jewelry', name: 'Zlatara', category: 'retail', icon: '💍',
@@ -990,6 +1039,12 @@ const extraPresets: PresetSeed[] = [
       ['Nakit po meri', 'Izrada prema vašoj ideji.', 'po dogovoru'],
       ['Popravke', 'Zamena kopči i poliranje.', 'od 2.000 RSD'],
     ],
+    products: [
+      ['Srebrne minđuše', 'Ručni rad, 925 srebro.', 6900],
+      ['Zlatni prsten', '14k zlato, veličine 50–60.', 42000],
+      ['Narukvica sa inicijalom', 'Gravura po želji.', 12500],
+    ],
+    blocks: ['hero', 'products', 'gallery', 'about', 'services', 'reviews', 'faq', 'hours', 'booking', 'map', 'contact'],
   }),
 ];
 
@@ -1080,6 +1135,7 @@ function buildDraft(seed: PresetSeed): SiteDraft {
     accentColor: seed.accentColor,
     layoutId: seed.layout ?? 'classic',
     services,
+    products: (seed.products ?? []).map((product) => ({ ...product })),
     availability: cloneAvailability(seed.availability ?? DEFAULT_AVAILABILITY),
     reviews: seed.reviews ?? [
       { name: 'Milica P.', text: 'Izuzetna usluga i ljubazno osoblje. Sve preporuke!', rating: 5 },
@@ -1199,6 +1255,17 @@ function normalizeDraft(parsed: Partial<SiteDraft>): SiteDraft | null {
     gallery: (parsed.gallery ?? base.gallery).map((item) =>
       isBrokenImageUrl(item.imageUrl) ? { ...item, imageUrl: undefined } : item,
     ),
+    // Proizvodi: stariji nacrti ih nemaju, a šabloni prodavnica dolaze sa
+    // primerima. ID mora da postoji jer se korpa vezuje za njega.
+    products: (Array.isArray(parsed.products) ? parsed.products : base.products ?? []).map((product, index) => ({
+      id: typeof product.id === 'string' && product.id ? product.id.slice(0, 60) : `p-${index + 1}`,
+      name: typeof product.name === 'string' ? product.name.slice(0, 80) : '',
+      description: typeof product.description === 'string' ? product.description.slice(0, 240) : '',
+      price: Math.max(0, Math.round(Number(product.price) || 0)),
+      imageUrl: isBrokenImageUrl(product.imageUrl) ? undefined : product.imageUrl,
+      badge: typeof product.badge === 'string' && product.badge ? product.badge.slice(0, 20) : undefined,
+      inStock: product.inStock !== false,
+    })).filter((product) => product.name),
     // Stariji nacrti nemaju trajanje po usluzi — dopunjujemo iz šablona.
     services: Array.isArray(parsed.services) && parsed.services.length > 0
       ? parsed.services.map((service, index) => {
@@ -1259,6 +1326,9 @@ export default function SiteBuilder() {
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingCount, setBookingCount] = useState(0);
   const [categoryFilter, setCategoryFilter] = useState<CategoryId | 'all'>('all');
+  // Na početnoj se prvo prikazuje nekoliko izdvojenih šablona — 60 kartica
+  // odjednom je previše. Ostali su jedan klik dalje, i dalje grupisani po delatnosti.
+  const [showAllTemplates, setShowAllTemplates] = useState(false);
   const [blockedDateInput, setBlockedDateInput] = useState('');
   const [cloudSiteId, setCloudSiteId] = useState<string | null>(null);
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
@@ -1467,48 +1537,57 @@ export default function SiteBuilder() {
     }
   };
 
-  const uploadPhoto = async (file: File | undefined, target: 'hero' | number) => {
-    if (!file || !draft || photoBusy) return;
+  // Zajednički upload za naslovnu, galeriju i proizvode. Vraća javni URL ili
+  // null (uz poruku) kada nešto nije u redu.
+  const uploadImage = async (file: File | undefined): Promise<string | null> => {
+    if (!file) return null;
 
     if (!configured || !user) {
       requireAuth('Prijavite se da dodate svoju fotografiju.', 'editor');
-      return;
+      return null;
     }
 
     if (file.size > 4 * 1024 * 1024) {
       setPhotoNotice('Fotografija je veća od 4 MB. Smanjite je pa pokušajte ponovo.');
-      return;
+      return null;
     }
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setPhotoNotice('Dozvoljeni formati su JPG, PNG i WebP.');
-      return;
+      return null;
     }
+
+    const token = await authToken();
+    if (!token) {
+      requireAuth('Prijavite se da dodate svoju fotografiju.', 'editor');
+      return null;
+    }
+
+    const body = new FormData();
+    body.append('file', file);
+    const res = await fetch('/api/uploads', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body,
+    });
+    const data = (await res.json()) as { url?: string; error?: string };
+    if (!res.ok || !data.url) {
+      setPhotoNotice(data.error || 'Fotografija nije sačuvana. Pokušajte ponovo.');
+      return null;
+    }
+    return data.url;
+  };
+
+  const uploadPhoto = async (file: File | undefined, target: 'hero' | number) => {
+    if (!file || !draft || photoBusy) return;
 
     const key = target === 'hero' ? 'hero' : `gallery-${target}`;
     setPhotoBusy(key);
     setPhotoNotice('');
 
     try {
-      const token = await authToken();
-      if (!token) {
-        requireAuth('Prijavite se da dodate svoju fotografiju.', 'editor');
-        return;
-      }
-
-      const body = new FormData();
-      body.append('file', file);
-      const res = await fetch('/api/uploads', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body,
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      const url = data.url;
-      if (!res.ok || !url) {
-        setPhotoNotice(data.error || 'Fotografija nije sačuvana. Pokušajte ponovo.');
-        return;
-      }
+      const url = await uploadImage(file);
+      if (!url) return;
 
       const previous = target === 'hero' ? draft.heroImageUrl : draft.gallery[target]?.imageUrl;
       setDraft((current) => {
@@ -1521,6 +1600,29 @@ export default function SiteBuilder() {
       });
       void removeStoredPhoto(previous);
       setPhotoNotice('Fotografija je sačuvana.');
+    } catch {
+      setPhotoNotice('Fotografija nije sačuvana. Pokušajte ponovo.');
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
+  const uploadProductPhoto = async (file: File | undefined, productId: string) => {
+    if (!file || !draft || photoBusy) return;
+
+    setPhotoBusy(`product-${productId}`);
+    setPhotoNotice('');
+
+    try {
+      const url = await uploadImage(file);
+      if (!url) return;
+
+      const previous = draft.products.find((product) => product.id === productId)?.imageUrl;
+      setDraft((current) => current
+        ? { ...current, products: current.products.map((product) => (product.id === productId ? { ...product, imageUrl: url } : product)) }
+        : current);
+      void removeStoredPhoto(previous);
+      setPhotoNotice('Fotografija proizvoda je sačuvana.');
     } catch {
       setPhotoNotice('Fotografija nije sačuvana. Pokušajte ponovo.');
     } finally {
@@ -1547,6 +1649,34 @@ export default function SiteBuilder() {
     setDraft((current) => current
       ? { ...current, gallery: current.gallery.map((item, itemIndex) => (itemIndex === index ? { ...item, label: label.slice(0, 24) } : item)) }
       : current);
+  };
+
+  // --- Proizvodi (prodavnica) ---
+  const addProduct = () => {
+    setDraft((current) => {
+      if (!current) return current;
+      const id = `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+      return {
+        ...current,
+        products: [...current.products, { id, name: 'Novi proizvod', description: '', price: 0, inStock: true }],
+        visibleBlocks: current.visibleBlocks.includes('products')
+          ? current.visibleBlocks
+          : [...current.visibleBlocks, 'products'],
+      };
+    });
+  };
+
+  const updateProduct = (id: string, patch: Partial<Product>) => {
+    setDraft((current) => current
+      ? { ...current, products: current.products.map((product) => (product.id === id ? { ...product, ...patch } : product)) }
+      : current);
+  };
+
+  const removeProduct = (id: string) => {
+    if (!draft) return;
+    const previous = draft.products.find((product) => product.id === id)?.imageUrl;
+    setDraft((current) => current ? { ...current, products: current.products.filter((product) => product.id !== id) } : current);
+    void removeStoredPhoto(previous);
   };
 
   const domainCall = async (method: 'GET' | 'POST' | 'DELETE') => {
@@ -1927,6 +2057,14 @@ export default function SiteBuilder() {
     setBookings(readBookings());
   };
 
+  const openOrders = () => {
+    if (configured && authReady && !user) {
+      requireAuth('Prijavite se da vidite porudžbine sa svojih sajtova.', 'orders');
+      return;
+    }
+    setScreen('orders');
+  };
+
   const handleBooking = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft) return;
@@ -2023,12 +2161,20 @@ export default function SiteBuilder() {
   };
 
   // Generički šablon se prikazuje kao posebna kartica, ne u mreži preseta.
-  const visiblePresets = (categoryFilter === 'all'
+  const templatesInCategory = (categoryFilter === 'all'
     ? presets
     : presets.filter((preset) => preset.categoryId === categoryFilter))
     .filter((preset) => preset.templateId !== 'custom');
+  const visiblePresets = categoryFilter === 'all' && !showAllTemplates
+    ? FEATURED_TEMPLATES
+        .map((id) => templatesInCategory.find((preset) => preset.templateId === id))
+        .filter((preset): preset is SiteDraft => Boolean(preset))
+    : templatesInCategory;
   const showCustomCard = categoryFilter === 'all' || categoryFilter === 'other';
-  const presetCount = presets.length - 1;
+  const presetCount = presets.filter((preset) => preset.templateId !== 'custom').length;
+  const templateBadge = categoryFilter === 'all'
+    ? showAllTemplates ? `${presetCount} šablona` : `Izdvojeno ${visiblePresets.length} od ${presetCount}`
+    : `${visiblePresets.length} u kategoriji`;
 
   return (
     <main className="min-h-screen bg-[#f7f7f5] text-slate-900">
@@ -2047,6 +2193,9 @@ export default function SiteBuilder() {
             <button onClick={openBookings} className={`rounded-xl px-3 py-2 transition ${screen === 'bookings' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-900'}`}>Upiti</button>
             {user && (
               <button onClick={() => setScreen('analytics')} className={`rounded-xl px-3 py-2 transition ${screen === 'analytics' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-900'}`}>Statistika</button>
+            )}
+            {user && (
+              <button onClick={openOrders} className={`rounded-xl px-3 py-2 transition ${screen === 'orders' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-900'}`}>Porudžbine</button>
             )}
           </nav>
           <div className="flex items-center gap-2">
@@ -2143,14 +2292,21 @@ export default function SiteBuilder() {
                 <h2 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">Čime se bavite?</h2>
                 <p className="mt-2 text-sm text-slate-500">Izaberite delatnost, pa šablon koji vam odgovara. Ako vaše delatnosti nema na listi, napravite sajt za nju u nekoliko klikova.</p>
               </div>
-              <span className="w-fit rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-500">{presetCount} šablona</span>
+              <span className="w-fit rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-500">{templateBadge}</span>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              <button onClick={() => setCategoryFilter('all')} className={`rounded-full px-4 py-2 text-xs font-bold transition ${categoryFilter === 'all' ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}`}>Sve delatnosti</button>
-              {categories.map((category) => (
-                <button key={category.id} onClick={() => setCategoryFilter(category.id)} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${categoryFilter === category.id ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}`}><SiteIcon name={categoryIcon(category.id)} className="h-3.5 w-3.5" /> {category.label}</button>
-              ))}
+              <button onClick={() => { setCategoryFilter('all'); setShowAllTemplates(false); }} className={`rounded-full px-4 py-2 text-xs font-bold transition ${categoryFilter === 'all' ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}`}>Sve delatnosti</button>
+              {categories.map((category) => {
+                const count = presets.filter((preset) => preset.categoryId === category.id).length;
+                return (
+                  <button key={category.id} onClick={() => { setCategoryFilter(category.id); setShowAllTemplates(false); }} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${categoryFilter === category.id ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}`}>
+                    <SiteIcon name={categoryIcon(category.id)} className="h-3.5 w-3.5" />
+                    <span>{category.label}</span>
+                    <span className={`text-[10px] font-bold ${categoryFilter === category.id ? 'text-white/60' : 'text-slate-400'}`}>{count}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -2184,6 +2340,18 @@ export default function SiteBuilder() {
                 );
               })}
             </div>
+
+            {categoryFilter === 'all' && (
+              <div className="mt-7 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllTemplates((current) => !current)}
+                  className="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-700 transition hover:border-slate-900 hover:text-slate-950"
+                >
+                  {showAllTemplates ? 'Prikaži samo izdvojene' : `Prikaži svih ${presetCount} šablona`}
+                </button>
+              </div>
+            )}
           </section>
 
           <section className="mt-12 grid gap-3 rounded-3xl border border-slate-200 bg-white p-5 sm:grid-cols-3 sm:p-7">
@@ -2621,6 +2789,91 @@ export default function SiteBuilder() {
                 </div>
               </EditorCard>
 
+              {(draft.categoryId === 'retail' || draft.products.length > 0) && (
+                <EditorCard title="Proizvodi" subtitle="Katalog sa cenama. Kupac dodaje u korpu i poručuje sa sajta.">
+                  <div className="space-y-3">
+                    {draft.products.length === 0 && (
+                      <p className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-5 text-slate-500">
+                        Dodajte prvi proizvod — slika, cena i kratak opis. Korpa se uključuje sama.
+                      </p>
+                    )}
+
+                    {draft.products.map((product, index) => (
+                      <div key={product.id} className="rounded-2xl border border-slate-200 p-3">
+                        <div className="mb-2 flex items-center justify-between">
+                          <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-400">Proizvod {index + 1}</label>
+                          <button type="button" aria-label={`Ukloni proizvod ${index + 1}`} onClick={() => removeProduct(product.id)} className="text-[10px] font-bold text-rose-600 hover:text-rose-800">Ukloni</button>
+                        </div>
+
+                        <div className="mb-3 flex items-center gap-2.5">
+                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                            {product.imageUrl
+                              ? <img src={product.imageUrl} alt="" className="h-full w-full object-cover" />
+                              : <span className="flex h-full w-full items-center justify-center text-base" aria-hidden="true">{draft.icon}</span>}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className={`cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-bold text-slate-700 transition hover:bg-slate-50 ${photoBusy ? 'pointer-events-none opacity-60' : ''}`}>
+                              {photoBusy === `product-${product.id}` ? 'Šaljem…' : product.imageUrl ? 'Zameni sliku' : 'Dodaj sliku'}
+                              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={photoBusy !== null} onChange={(event) => { void uploadProductPhoto(event.target.files?.[0], product.id); event.currentTarget.value = ''; }} />
+                            </label>
+                            {product.imageUrl && (
+                              <button type="button" onClick={() => updateProduct(product.id, { imageUrl: undefined })} disabled={photoBusy !== null} className="text-[10px] font-bold text-rose-600 hover:underline disabled:opacity-60">Ukloni sliku</button>
+                            )}
+                          </div>
+                        </div>
+
+                        <input aria-label={`Naziv proizvoda ${index + 1}`} value={product.name} onChange={(event) => updateProduct(product.id, { name: event.target.value })} className="w-full border-b border-slate-100 pb-2 text-sm font-bold outline-none focus:border-indigo-300" />
+                        <textarea aria-label={`Opis proizvoda ${index + 1}`} rows={2} value={product.description} onChange={(event) => updateProduct(product.id, { description: event.target.value })} placeholder="Kratak opis (opciono)" className="mt-2 w-full resize-y text-xs leading-5 text-slate-500 outline-none focus:text-slate-800" />
+
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          <label className="block text-[10px] font-bold text-slate-600">
+                            Cena (RSD)
+                            <input
+                              type="number"
+                              min={0}
+                              step={10}
+                              inputMode="numeric"
+                              aria-label={`Cena proizvoda ${index + 1}`}
+                              value={product.price || ''}
+                              onChange={(event) => updateProduct(product.id, { price: Math.max(0, Math.round(Number(event.target.value) || 0)) })}
+                              className="mt-1 w-full rounded-lg bg-slate-50 px-2.5 py-2 text-xs font-bold text-indigo-700 outline-none focus:ring-1 focus:ring-indigo-300"
+                            />
+                          </label>
+                          <label className="block text-[10px] font-bold text-slate-600">
+                            Oznaka
+                            <select
+                              aria-label={`Oznaka proizvoda ${index + 1}`}
+                              value={product.badge ?? ''}
+                              onChange={(event) => updateProduct(product.id, { badge: event.target.value || undefined })}
+                              className="mt-1 w-full rounded-lg bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-1 focus:ring-indigo-300"
+                            >
+                              <option value="">Bez oznake</option>
+                              <option value="Novo">Novo</option>
+                              <option value="Akcija">Akcija</option>
+                              <option value="Bestseler">Bestseler</option>
+                              <option value="Ručni rad">Ručni rad</option>
+                            </select>
+                          </label>
+                        </div>
+
+                        <label className="mt-2 flex items-center gap-2 text-[10px] font-bold text-slate-600">
+                          <input
+                            type="checkbox"
+                            checked={product.inStock !== false}
+                            onChange={(event) => updateProduct(product.id, { inStock: event.target.checked })}
+                            className="h-3.5 w-3.5"
+                          />
+                          Dostupno za poručivanje
+                        </label>
+                      </div>
+                    ))}
+
+                    <button type="button" onClick={addProduct} className="w-full rounded-xl border border-dashed border-slate-300 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">+ Dodaj proizvod</button>
+                    <p className="text-[10px] leading-4 text-slate-400">Porudžbine stižu u panel „Porudžbine“. Cena 0 znači „po dogovoru“ — takav proizvod nema dugme za korpu.</p>
+                  </div>
+                </EditorCard>
+              )}
+
               <EditorCard title="Recenzije" subtitle="Utisci koji grade poverenje.">
                 <div className="space-y-3">
                   {draft.reviews.map((review, index) => <div key={`${draft.templateId}-review-${index}`} className="rounded-2xl border border-slate-200 p-3">
@@ -2647,7 +2900,7 @@ export default function SiteBuilder() {
             <section className="min-w-0 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-slate-200/70 p-2 shadow-sm md:p-4">
               <div className="mb-2 flex items-center justify-between px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 md:px-3">
                 <span className="flex items-center gap-2"><span className="flex gap-1"><i className="h-2 w-2 rounded-full bg-red-400"/><i className="h-2 w-2 rounded-full bg-amber-400"/><i className="h-2 w-2 rounded-full bg-emerald-400"/></span> Pregled sajta</span>
-                <span className="hidden sm:inline">{draft.slug}.div.ai</span>
+                <span className="hidden sm:inline">{siteUrl(draft.slug).replace(/^https?:\/\//, '')}</span>
                 <span className="rounded-full bg-white px-2.5 py-1 text-slate-500">Desktop / mobilni</span>
               </div>
               <SitePreview key={bookingCount} draft={draft} onBooking={handleBooking} bookingMessage={bookingMessage} bookings={bookings} />
@@ -2727,6 +2980,22 @@ export default function SiteBuilder() {
             />
           </div>
           <p className="mt-4 text-xs text-slate-400">{user ? 'Prikazuju se samo upiti za sajtove sa vašeg naloga.' : configured ? 'Prijavite se da biste menjali status i beleške.' : 'Demo režim: upiti se čuvaju u ovom pregledaču.'}</p>
+        </div>
+      )}
+
+      {screen === 'orders' && (
+        <div className="mx-auto max-w-5xl px-5 pb-20 pt-12 md:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.17em] text-indigo-700">Kontrolna tabla</p>
+              <h1 className="mt-2 text-3xl font-black tracking-tight">Porudžbine iz prodavnica</h1>
+              <p className="mt-2 text-sm text-slate-500">Narudžbine kupaca sa vaših objavljenih sajtova. Status menjate ovde — kupac ne vidi ovaj panel.</p>
+            </div>
+            <button onClick={() => setScreen('home')} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold hover:bg-slate-50">Napravi sajt</button>
+          </div>
+          <div className="mt-7">
+            <OrdersPanel editable={Boolean(user) && configured} />
+          </div>
         </div>
       )}
       {customOpen && (

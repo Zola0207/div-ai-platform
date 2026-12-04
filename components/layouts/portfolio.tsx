@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   bookingCopy,
   durationLabel,
@@ -14,7 +15,7 @@ import {
 
 // Portfolio — rad je na prvom mestu: galerija ide odmah ispod naslova,
 // tekst je tih i mali. Za tetovaže, nokte, fotografiju, nakit, cveće.
-export default function PortfolioLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function PortfolioLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, zanima me termin u ${draft.businessName}.`);
@@ -35,6 +36,7 @@ export default function PortfolioLayout({ draft, bookings, onBooking, bookingMes
         </a>
         <nav className="hidden items-center gap-6 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 sm:flex">
           {visible('services') && <a href="#site-services" className="transition hover:text-slate-900">Usluge</a>}
+          {visible('products') && <a href="#site-products" className="transition hover:text-slate-900">Proizvodi</a>}
           {visible('reviews') && <a href="#site-reviews" className="transition hover:text-slate-900">Utisci</a>}
           {visible('contact') && <a href="#site-contact" className="transition hover:text-slate-900">Kontakt</a>}
         </nav>
@@ -106,6 +108,12 @@ export default function PortfolioLayout({ draft, bookings, onBooking, bookingMes
         ))}
       </div>
     </section>}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="border-t border-slate-100 px-6 py-10 sm:px-9"
+    />}
 
     {visible('reviews') && <section id="site-reviews" className="border-t border-slate-100 px-6 py-10 sm:px-9" style={{ backgroundColor: p.tint }}>
       <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-slate-400">Utisci</p>

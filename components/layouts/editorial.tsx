@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   bookingCopy,
   durationLabel,
@@ -14,7 +15,7 @@ import {
 
 // Editorial — magazinski ritam: serif naslovi, asimetrija, hairline linije
 // umesto okvira i kartica. Za advokate, agencije, škole, konsultante.
-export default function EditorialLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function EditorialLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, zanima me termin u ${draft.businessName}.`);
@@ -39,6 +40,7 @@ export default function EditorialLayout({ draft, bookings, onBooking, bookingMes
         <nav className="hidden items-center gap-6 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500 sm:flex">
           {visible('about') && <a href="#site-about" className="transition hover:text-slate-950">O nama</a>}
           {visible('services') && <a href="#site-services" className="transition hover:text-slate-950">Usluge</a>}
+          {visible('products') && <a href="#site-products" className="transition hover:text-slate-950">Proizvodi</a>}
           {visible('reviews') && <a href="#site-reviews" className="transition hover:text-slate-950">Recenzije</a>}
           {visible('contact') && <a href="#site-contact" className="transition hover:text-slate-950">Kontakt</a>}
         </nav>
@@ -154,6 +156,13 @@ export default function EditorialLayout({ draft, bookings, onBooking, bookingMes
         </div>
       </div>
     </section>}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="border-b border-slate-200"
+      containerClassName="mx-auto max-w-5xl px-6 py-12 sm:px-10"
+    />}
 
     {visible('reviews') && <section id="site-reviews" className="border-b border-slate-200" style={{ backgroundColor: p.wash }}>
       <div className="mx-auto max-w-5xl px-6 py-12 sm:px-10">

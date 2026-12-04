@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { HoursRow, LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   bookingCopy,
   durationLabel,
@@ -15,7 +16,7 @@ import {
 // Servis — za zanatlije i majstore. Gusto, telefonski raspoređeno: poziv je
 // uvek pri ruci, cene su u tabeli, a ne u karticama. Za vodoinstalatera,
 // električara, molera, čišćenje, klimu, stolariju, selidbe, autoservis.
-export default function UtilityLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function UtilityLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, potrebna mi je usluga — ${draft.businessName}.`);
@@ -125,6 +126,13 @@ export default function UtilityLayout({ draft, bookings, onBooking, bookingMessa
         <p className="mt-3 text-[9px] leading-4 text-slate-400">Cene su okvirne. Konačnu cenu potvrđujemo pre početka rada, nakon kratkog opisa posla.</p>
       </div>
     </section>}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="border-b border-slate-200 bg-white"
+      containerClassName="mx-auto max-w-5xl px-4 py-9 sm:px-8"
+    />}
 
     {visible('about') && <section id="site-about" className="border-b border-slate-200 bg-white">
       <div className="mx-auto grid max-w-5xl gap-5 px-4 py-9 sm:grid-cols-[0.55fr_1.45fr] sm:px-8">

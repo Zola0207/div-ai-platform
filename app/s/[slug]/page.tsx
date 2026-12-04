@@ -7,13 +7,14 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isServerSupabaseConfigured } from '@/lib/api-auth';
 import { shortBusinessName } from '@/lib/published-brand';
 import PublicSite from '@/components/public-site';
+import { isStripeConfigured } from '@/lib/stripe';
 import type { Availability, Booking, LayoutId, SiteDraft } from '@/components/blocks/site-types';
 import { LAYOUT_IDS } from '@/components/blocks/site-types';
 import { isBrokenImageUrl } from '@/lib/image-urls';
 import { siteBaseForHost, siteUrlForHost } from '@/lib/site-url';
 
-const BLOCK_IDS = ['hero', 'about', 'services', 'gallery', 'reviews', 'faq', 'hours', 'booking', 'map', 'contact'] as const;
-const DEFAULT_BLOCKS: SiteDraft['visibleBlocks'] = ['hero', 'about', 'services', 'gallery', 'reviews', 'faq', 'hours', 'booking', 'contact'];
+const BLOCK_IDS = ['hero', 'about', 'services', 'products', 'gallery', 'reviews', 'faq', 'hours', 'booking', 'map', 'contact'] as const;
+const DEFAULT_BLOCKS: SiteDraft['visibleBlocks'] = ['hero', 'about', 'services', 'products', 'gallery', 'reviews', 'faq', 'hours', 'booking', 'contact'];
 const BOOKING_TYPES = ['appointment', 'reservation', 'group', 'consultation', 'quote'] as const;
 
 const DEFAULT_AVAILABILITY: Availability = {
@@ -115,6 +116,18 @@ function sanitizeDraft(raw: unknown): SiteDraft | null {
         imageUrl: isBrokenImageUrl(text(item.imageUrl)) ? undefined : text(item.imageUrl) || undefined,
       }))
       .filter((item) => item.label),
+    products: records(data.products)
+      .map((product) => ({
+        id: text(product.id),
+        name: text(product.name),
+        description: text(product.description),
+        price: Math.max(0, Math.round(Number(product.price) || 0)),
+        imageUrl: isBrokenImageUrl(text(product.imageUrl)) ? undefined : text(product.imageUrl) || undefined,
+        badge: text(product.badge) || undefined,
+        inStock: product.inStock !== false,
+      }))
+      .filter((product) => product.id && product.name)
+      .slice(0, 60),
     visibleBlocks: Array.isArray(data.visibleBlocks)
       ? (data.visibleBlocks.filter((block): block is SiteDraft['visibleBlocks'][number] =>
           BLOCK_IDS.includes(block as (typeof BLOCK_IDS)[number]),
@@ -262,7 +275,7 @@ export default async function PublishedSitePage({ params }: PageParams) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PublicSite draft={draft} siteId={site.id} slug={site.slug} initialBookings={bookings} />
+      <PublicSite draft={draft} siteId={site.id} slug={site.slug} initialBookings={bookings} cardEnabled={isStripeConfigured()} />
     </>
   );
 }

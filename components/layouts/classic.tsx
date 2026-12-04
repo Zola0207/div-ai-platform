@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { HoursRow, LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   bookingCopy,
   durationLabel,
@@ -13,7 +14,7 @@ import {
 } from '../blocks/site-types';
 
 // Klasičan dizajn — čist, centriran, sa karticama.
-export default function ClassicLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function ClassicLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, zanima me termin u ${draft.businessName}.`);
@@ -32,6 +33,7 @@ export default function ClassicLayout({ draft, bookings, onBooking, bookingMessa
       </a>
       <nav className="hidden items-center gap-5 text-[10px] font-semibold text-slate-500 sm:flex">
         {visible('services') && <a href="#site-services" className="transition hover:text-slate-900">Usluge</a>}
+        {visible('products') && <a href="#site-products" className="transition hover:text-slate-900">Proizvodi</a>}
         {visible('about') && <a href="#site-about" className="transition hover:text-slate-900">O nama</a>}
         {visible('reviews') && <a href="#site-reviews" className="transition hover:text-slate-900">Recenzije</a>}
         {visible('contact') && <a href="#site-contact" className="transition hover:text-slate-900">Kontakt</a>}
@@ -74,6 +76,12 @@ export default function ClassicLayout({ draft, bookings, onBooking, bookingMessa
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">{draft.services.map((service, index) => <article key={`${service.name}-${index}`} className="rounded-2xl border bg-white p-4 shadow-sm" style={{ borderColor: p.line }}><span className="flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black" style={{ color: p.accent, backgroundColor: p.tint }}>0{index + 1}</span><h3 className="mt-3 text-xs font-black sm:text-sm">{service.name || 'Naziv usluge'}</h3><p className="mt-1.5 min-h-9 text-[10px] leading-5 text-slate-500">{service.description}</p><p className="mt-3 text-[10px] font-extrabold" style={{ color: p.accent }}>{service.price}</p>{(service.durationMinutes || service.durationDays) ? <p className="mt-1 text-[9px] font-semibold text-slate-400">Trajanje: {durationLabel({ days: service.durationDays ?? 0, minutes: service.durationMinutes ?? 0 })}</p> : null}</article>)}</div>
     </section>}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="px-6 py-9 sm:px-12 sm:py-12"
+    />}
 
     {visible('gallery') && <section className="px-6 py-9 sm:px-12 sm:py-12">
       <div>

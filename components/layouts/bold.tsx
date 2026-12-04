@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   accentOnDark,
   averageRating,
@@ -17,7 +18,7 @@ import {
 
 // Bold — jaka boja preko celog heroja, krupna slova, oštri uglovi i
 // numerisane sekcije. Za teretane, ples, tattoo, škole borilačkih veština.
-export default function BoldLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function BoldLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, zanima me termin u ${draft.businessName}.`);
@@ -46,6 +47,7 @@ export default function BoldLayout({ draft, bookings, onBooking, bookingMessage,
         </a>
         <nav className="hidden items-center gap-6 text-[9px] font-bold uppercase tracking-[0.22em] text-white/50 sm:flex">
           {visible('services') && <a href="#site-services" className="transition hover:text-white">Usluge</a>}
+          {visible('products') && <a href="#site-products" className="transition hover:text-white">Proizvodi</a>}
           {visible('reviews') && <a href="#site-reviews" className="transition hover:text-white">Recenzije</a>}
           {visible('hours') && <a href="#site-hours" className="transition hover:text-white">Vreme</a>}
           {visible('contact') && <a href="#site-contact" className="transition hover:text-white">Kontakt</a>}
@@ -147,6 +149,12 @@ export default function BoldLayout({ draft, bookings, onBooking, bookingMessage,
         ))}
       </div>
     </section>}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="bg-white px-6 py-12 sm:px-10"
+    />}
 
     {visible('reviews') && <section id="site-reviews" className="bg-white px-6 pb-12 sm:px-10">
       <div className="border-t-4 pt-8" style={{ borderColor: draft.accentColor }}>

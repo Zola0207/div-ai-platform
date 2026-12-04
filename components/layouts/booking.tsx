@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { HoursRow, LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   averageRating,
   bookingCopy,
@@ -16,7 +17,7 @@ import {
 // Termin — kalendar je prvi i stoji odmah uz naslov, jer je zakazivanje
 // glavna radnja na sajtu. Ispod ide miran, uredan raspored sa koracima.
 // Za salone, ordinacije, masaže, veterinare, nutricioniste, frizere za pse.
-export default function BookingLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function BookingLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, zanima me termin u ${draft.businessName}.`);
@@ -51,6 +52,7 @@ export default function BookingLayout({ draft, bookings, onBooking, bookingMessa
         </a>
         <nav className="hidden items-center gap-5 text-[10px] font-bold text-slate-500 sm:flex">
           {visible('services') && <a href="#site-services" className="transition hover:text-slate-950">Usluge i cene</a>}
+          {visible('products') && <a href="#site-products" className="transition hover:text-slate-950">Proizvodi</a>}
           {visible('reviews') && <a href="#site-reviews" className="transition hover:text-slate-950">Recenzije</a>}
           {visible('contact') && <a href="#site-contact" className="transition hover:text-slate-950">Kontakt</a>}
         </nav>
@@ -160,6 +162,13 @@ export default function BookingLayout({ draft, bookings, onBooking, bookingMessa
         </div>
       </section>
     )}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="border-b border-slate-200 bg-white"
+      containerClassName="px-6 py-9 sm:px-9 sm:py-10"
+    />}
 
     {visible('about') && (
       <section id="site-about" className="border-b border-slate-200 bg-white">

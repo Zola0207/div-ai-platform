@@ -2,6 +2,7 @@ import BookingForm from '../blocks/booking-form';
 import { LogoMark } from '../blocks/site-parts';
 import { GalleryPlaceholder, SiteImage } from '../blocks/site-image';
 import { SiteIcon, siteIconFor } from '../blocks/site-icons';
+import { ShopSection } from '../blocks/shop';
 import {
   accentOnDark,
   averageRating,
@@ -15,7 +16,7 @@ import {
 
 // Premium — tamna pozadina, tanke zlatne linije, serif naslovi i jelovnik
 // umesto kartica. Za restorane, kafiće, hotele i proslave.
-export default function PremiumLayout({ draft, bookings, onBooking, bookingMessage, variant = 'preview' }: LayoutProps) {
+export default function PremiumLayout({ draft, bookings, onBooking, bookingMessage, onAddToCart, variant = 'preview' }: LayoutProps) {
   const visible = (id: (typeof draft.visibleBlocks)[number]) => draft.visibleBlocks.includes(id);
   const copy = bookingCopy[draft.bookingType];
   const waLink = whatsappLink(draft.phone, `Zdravo, zanima me termin u ${draft.businessName}.`);
@@ -37,6 +38,7 @@ export default function PremiumLayout({ draft, bookings, onBooking, bookingMessa
         </a>
         <nav className="hidden items-center gap-6 text-[9px] font-semibold uppercase tracking-[0.26em] text-white/45 sm:flex">
           {visible('services') && <a href="#site-services" className="transition hover:text-white">Ponuda</a>}
+          {visible('products') && <a href="#site-products" className="transition hover:text-white">Proizvodi</a>}
           {visible('gallery') && <a href="#site-gallery" className="transition hover:text-white">Ambijent</a>}
           {visible('reviews') && <a href="#site-reviews" className="transition hover:text-white">Utisci</a>}
           {visible('contact') && <a href="#site-contact" className="transition hover:text-white">Kontakt</a>}
@@ -114,6 +116,14 @@ export default function PremiumLayout({ draft, bookings, onBooking, bookingMessa
         <p className="mt-6 text-center text-[9px] uppercase tracking-[0.22em] text-white/30">Cene su informativne · potvrda pri rezervaciji</p>
       </div>
     </section>}
+
+    {visible('products') && <ShopSection
+      draft={draft}
+      onAddToCart={onAddToCart}
+      className="border-b border-white/10"
+      containerClassName="mx-auto max-w-4xl px-6 py-14 sm:px-10"
+      tone="dark"
+    />}
 
     {visible('gallery') && <section id="site-gallery" className="border-b border-white/10">
       <div className="mx-auto max-w-4xl px-6 py-14 sm:px-10">

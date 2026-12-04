@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 
 export type BookingType = 'appointment' | 'reservation' | 'group' | 'consultation' | 'quote';
-export type BlockId = 'hero' | 'about' | 'services' | 'gallery' | 'reviews' | 'faq' | 'hours' | 'booking' | 'map' | 'contact';
+export type BlockId = 'hero' | 'about' | 'services' | 'products' | 'gallery' | 'reviews' | 'faq' | 'hours' | 'booking' | 'map' | 'contact';
 
 // Dizajn sajta. Nije isto što i boja — menja raspored, tipografiju i oblike.
 export type LayoutId = 'classic' | 'editorial' | 'bold' | 'premium' | 'portfolio' | 'utility' | 'booking';
@@ -17,6 +17,18 @@ export type Review = { name: string; text: string; rating: number };
 export type Faq = { question: string; answer: string };
 export type GalleryItem = { label: string; emoji: string; imageUrl?: string };
 export type DayAvailability = { open: boolean; start: string; end: string };
+
+// Proizvod u katalogu prodavnice. Cena je ceo broj dinara — bez decimala i
+// bez zareza, da bi račun u korpi uvek bio tačan.
+export type Product = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl?: string;
+  badge?: string;
+  inStock?: boolean;
+};
 
 export type Availability = {
   week: DayAvailability[];
@@ -56,6 +68,7 @@ export type SiteDraft = {
   accentColor: string;
   layoutId?: LayoutId;
   services: Service[];
+  products: Product[];
   reviews: Review[];
   faq: Faq[];
   gallery: GalleryItem[];
@@ -69,7 +82,15 @@ export type LayoutProps = {
   bookingMessage: string;
   bookings: Booking[];
   variant?: 'preview' | 'page';
+  // Korpa postoji samo na objavljenom sajtu — u pregledu uređivača je nema.
+  onAddToCart?: (product: Product) => void;
 };
+
+// Cena u dinarima, bez decimala. Isti format koriste sajt i korpa.
+export function formatPrice(value: number): string {
+  const safe = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+  return `${new Intl.NumberFormat('sr-RS').format(safe)} RSD`;
+}
 
 export const DEFAULT_LAYOUT: LayoutId = 'classic';
 

@@ -205,6 +205,20 @@ Kupac može da poveže svoj domen (npr. `vasbiznis.rs`) odmah ili kasnije; bespl
 
 DNS kod registrara: `CNAME` za `www` (ili poddomen koji se koristi) na vrednost koju API vrati (obično `cname.vercel-dns.com`), a za koren `A` na preporučenu IPv4 adresu. Vercel automatski izdaje SSL kada se zapisi propagiraju.
 
+### Prodavnice: katalog, korpa i porudžbine
+
+Šabloni iz kategorije **Prodavnice i zanat** (odeća, knjižara, nakit) dolaze sa primerkama proizvoda. Katalog se uređuje u kartici **Proizvodi** u uređivaču:
+
+- Naziv, kratak opis, cena u dinarima, slika (JPG/PNG/WebP do 4 MB), oznaka („Novo“, „Akcija“…) i prekidač **Dostupno za poručivanje**.
+- Cena `0` znači „Po dogovoru“ — takav proizvod se prikazuje, ali nema dugme za korpu.
+- Proizvodi se čuvaju u `sites.draft` (JSONB), pa nema nove tabele za katalog; korpa je u `localStorage` kupca i pamti samo ID i količinu. Cene se uvek ponovo računaju na serveru iz objavljenog nacrta.
+
+Kupac dodaje proizvod u korpu, popunjava ime, telefon, adresu i mesto, bira plaćanje i šalje porudžbinu. Vlasnik ih vidi u panelu **Porudžbine** (statistika, filteri, pretraga, promena statusa, poziv/email).
+
+- API: `app/api/shop/order/route.ts` (POST javno, GET/PATCH za vlasnika), `app/api/shop/confirm/route.ts` (provera plaćanja karticom).
+- Porudžbine idu u tabelu `shop_orders` — pokrenite `supabase/migrations/2026-11-25-shop-orders.sql`. Bez migracije porudžbina vraća jasnu poruku da tabela nedostaje.
+- Plaćanje: **Pouzećem** i **Uplata na račun** rade bez ijednog dodatnog ključa. **Kartica** se prikazuje samo kada je `STRIPE_SECRET_KEY` pravi ključ (`sk_test_…` ili `sk_live_…`); tada se otvara Stripe Checkout u dinarima (iznos × 100), a potvrda se proverava na serveru pri povratku — webhook nije obavezan.
+
 ## Instalacija kao aplikacija (PWA)
 
 Svaki objavljen sajt može da se doda na početni ekran telefona i tada se otvara bez adresne trake — sa svojom ikonicom, imenom i bojom, kao aplikacija.
