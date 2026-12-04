@@ -39,7 +39,7 @@ export default function BoldLayout({ draft, bookings, onBooking, bookingMessage,
     : 'site-font mx-auto min-h-[740px] max-w-[980px] overflow-hidden bg-white shadow-lg';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent, '--site-sans': 'var(--font-archivo)' } as React.CSSProperties}>
-    <header className="text-white" style={{ backgroundColor: p.deep }}>
+    <header data-site-header="" className="text-white" style={{ backgroundColor: p.deep }}>
       <div className="flex items-center justify-between gap-4 px-6 py-4 sm:px-10">
         <a href="#site-top" className="flex items-center gap-3">
           <LogoMark draft={draft} rounded="rounded-none" size="sm" />
@@ -133,7 +133,7 @@ export default function BoldLayout({ draft, bookings, onBooking, bookingMessage,
       </div>
     </section>}
 
-    {visible('gallery') && <section className="bg-white px-6 py-12 sm:px-10">
+    {visible('gallery') && <section data-site-gallery="" className="bg-white px-6 py-12 sm:px-10">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-[9px] font-black uppercase tracking-[0.28em]" style={{ color: draft.accentColor }}>03 — Galerija</p>

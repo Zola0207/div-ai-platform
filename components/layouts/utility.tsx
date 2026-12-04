@@ -33,7 +33,7 @@ export default function UtilityLayout({ draft, bookings, onBooking, bookingMessa
   const topBarClass = variant === 'page' ? 'sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur' : 'border-b border-slate-200 bg-white';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent, '--site-sans': 'var(--font-plex)', backgroundColor: p.tint } as React.CSSProperties}>
-    <div className={topBarClass}>
+    <div data-site-header="" className={topBarClass}>
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <a href="#site-top" className="flex min-w-0 items-center gap-2.5">
           <LogoMark draft={draft} rounded="rounded-md" size="sm" />
@@ -149,7 +149,7 @@ export default function UtilityLayout({ draft, bookings, onBooking, bookingMessa
       </div>
     </section>}
 
-    {visible('gallery') && <section className="border-b border-slate-200" style={{ backgroundColor: p.tint }}>
+    {visible('gallery') && <section data-site-gallery="" className="border-b border-slate-200" style={{ backgroundColor: p.tint }}>
       <div className="mx-auto max-w-5xl px-4 py-9 sm:px-8">
         <h2 className="text-lg font-black uppercase tracking-[0.06em] text-slate-950">Naši radovi</h2>
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">

@@ -26,7 +26,7 @@ export default function ClassicLayout({ draft, bookings, onBooking, bookingMessa
     : 'site-font mx-auto min-h-[740px] max-w-[980px] overflow-hidden rounded-2xl bg-white shadow-lg';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent } as React.CSSProperties}>
-    <div className="flex items-center justify-between border-b px-5 py-3 sm:px-8" style={{ borderColor: p.line }}>
+    <div data-site-header="" className="flex items-center justify-between border-b bg-white px-5 py-3 sm:px-8" style={{ borderColor: p.line }}>
       <a href="#site-top" className="flex max-w-[60%] items-center gap-2 truncate text-sm font-black tracking-tight">
         <LogoMark draft={draft} />
         <span className="truncate">{draft.businessName || 'Naziv vašeg biznisa'}</span>
@@ -83,7 +83,7 @@ export default function ClassicLayout({ draft, bookings, onBooking, bookingMessa
       className="px-6 py-9 sm:px-12 sm:py-12"
     />}
 
-    {visible('gallery') && <section className="px-6 py-9 sm:px-12 sm:py-12">
+    {visible('gallery') && <section data-site-gallery="" className="px-6 py-9 sm:px-12 sm:py-12">
       <div>
         <p className="text-[9px] font-extrabold uppercase tracking-[0.17em]" style={{ color: p.accent }}>Naš rad</p>
         <h2 className="mt-2 text-xl font-black tracking-tight sm:text-2xl">Galerija</h2>

@@ -28,7 +28,7 @@ export default function PortfolioLayout({ draft, bookings, onBooking, bookingMes
     : 'site-font mx-auto min-h-[740px] max-w-[980px] overflow-hidden bg-white shadow-lg';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent, '--site-sans': 'var(--font-instrument)' } as React.CSSProperties}>
-    <header className="border-b border-slate-100">
+    <header data-site-header="" className="border-b border-slate-100 bg-white">
       <div className="flex items-center justify-between gap-4 px-6 py-4 sm:px-9">
         <a href="#site-top" className="flex items-center gap-2.5">
           <LogoMark draft={draft} rounded="rounded-full" size="sm" />
@@ -60,7 +60,7 @@ export default function PortfolioLayout({ draft, bookings, onBooking, bookingMes
       </div>
     </section>}
 
-    {visible('gallery') && <section className="px-3 pb-10 sm:px-4">
+    {visible('gallery') && <section data-site-gallery="" className="px-3 pb-10 sm:px-4">
       <div className="columns-2 gap-3 sm:columns-3">
         {draft.gallery.map((item, index) => (
           <figure key={`${item.label}-${index}`} className="mb-3 break-inside-avoid">

@@ -38,3 +38,260 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ------------------------------------------------------------------ */
+/* Efekti javnog sajta                                                 */
+/* Sve klase se dodaju tek posle montiranja, pa bez JavaScripta sadržaj */
+/* ostaje vidljiv. Animacije se isključuju uz `prefers-reduced-motion`. */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-site-root]) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Lepljivo zaglavlje ne prekriva naslov sekcije na koju vodi link. */
+[data-site-root] [id^="site-"] {
+  scroll-margin-top: 84px;
+}
+
+[data-site-header] {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  transition: box-shadow 0.25s ease;
+}
+
+[data-site-header].is-scrolled {
+  box-shadow: 0 16px 34px -26px rgba(15, 23, 42, 0.55);
+}
+
+/* Aktivna stavka navigacije — tanka linija ispod teksta. */
+[data-site-header] nav a {
+  position: relative;
+}
+
+[data-site-header] nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+[data-site-header] nav a.site-nav-active::after {
+  transform: scaleX(1);
+}
+
+/* Postupno pojavljivanje sekcija. */
+.site-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.site-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Hover: kartice se blago podižu, fotografije u galeriji uvećavaju. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-site-root] article {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  [data-site-root] article:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -30px rgba(15, 23, 42, 0.55);
+  }
+
+  [data-site-gallery] img {
+    transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.5s ease;
+    cursor: zoom-in;
+  }
+
+  [data-site-gallery] :is(figure, div):hover img {
+    transform: scale(1.045);
+  }
+}
+
+/* FAQ: sadržaj se pojavi kada se pitanje otvori. */
+[data-site-root] details[open] > p,
+[data-site-root] details[open] > div {
+  animation: site-fade-up 0.28s ease;
+}
+
+/* Korpa: panel klizni, broj se kratko uveća, potvrda iskoči. */
+.site-cart-backdrop {
+  animation: site-fade 0.2s ease;
+}
+
+.site-cart-panel {
+  animation: site-slide-in 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.site-count-pop {
+  display: inline-block;
+  animation: site-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.site-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5rem;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: calc(100vw - 2rem);
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.7rem 1.1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 22px 45px -22px rgba(15, 23, 42, 0.7);
+  animation: site-toast-in 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.site-toast strong {
+  font-weight: 900;
+}
+
+.site-toast-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.15rem;
+  width: 1.15rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #34d399;
+  color: #052e16;
+  font-size: 0.65rem;
+  font-weight: 900;
+}
+
+/* Galerija: uvećani prikaz preko cele strane. */
+.site-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.site-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(2, 6, 23, 0.88);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  animation: site-fade 0.25s ease;
+}
+
+.site-lightbox-body {
+  position: relative;
+  margin: 0;
+  display: flex;
+  max-width: min(1100px, 94vw);
+  max-height: 88vh;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: site-zoom 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.site-lightbox-body img {
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.site-lightbox-body figcaption {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.site-lightbox-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes site-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes site-fade-up {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes site-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes site-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+@keyframes site-toast-in {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes site-zoom {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-cart-backdrop,
+  .site-cart-panel,
+  .site-count-pop,
+  .site-toast,
+  .site-lightbox-backdrop,
+  .site-lightbox-body,
+  [data-site-root] details[open] > p,
+  [data-site-root] details[open] > div {
+    animation: none;
+  }
+}

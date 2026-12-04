@@ -28,7 +28,7 @@ export default function EditorialLayout({ draft, bookings, onBooking, bookingMes
     : 'site-font mx-auto min-h-[740px] max-w-[980px] overflow-hidden bg-white shadow-lg';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent, '--site-serif': 'var(--font-fraunces)' } as React.CSSProperties}>
-    <header className="border-b border-slate-200">
+    <header data-site-header="" className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5 sm:px-10">
         <a href="#site-top" className="flex items-center gap-3">
           <LogoMark draft={draft} rounded="rounded-none" size="sm" />
@@ -136,7 +136,7 @@ export default function EditorialLayout({ draft, bookings, onBooking, bookingMes
       </div>
     </section>}
 
-    {visible('gallery') && <section className="border-b border-slate-200">
+    {visible('gallery') && <section data-site-gallery="" className="border-b border-slate-200">
       <div className="mx-auto max-w-5xl px-6 py-12 sm:px-10">
         <div className="flex items-end justify-between gap-3">
           <div>

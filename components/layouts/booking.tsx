@@ -41,7 +41,7 @@ export default function BookingLayout({ draft, bookings, onBooking, bookingMessa
     : 'site-font mx-auto min-h-[740px] max-w-[980px] overflow-hidden shadow-lg';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent, '--site-sans': 'var(--font-manrope)', backgroundColor: p.tint } as React.CSSProperties}>
-    <header className="border-b border-slate-200 bg-white">
+    <header data-site-header="" className="border-b border-slate-200 bg-white">
       <div className="flex items-center justify-between gap-3 px-6 py-4 sm:px-9">
         <a href="#site-top" className="flex min-w-0 items-center gap-2.5">
           <LogoMark draft={draft} rounded="rounded-xl" />
@@ -205,7 +205,7 @@ export default function BookingLayout({ draft, bookings, onBooking, bookingMessa
     </section>
 
     {visible('gallery') && (
-      <section className="border-b border-slate-200 bg-white">
+      <section data-site-gallery="" className="border-b border-slate-200 bg-white">
         <div className="px-6 py-9 sm:px-9">
           <p className="text-[9px] font-black uppercase tracking-[0.16em]" style={{ color: draft.accentColor }}>Naš prostor</p>
           <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">Galerija</h2>

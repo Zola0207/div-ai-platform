@@ -3,7 +3,9 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { SitePreview, type Booking, type SiteDraft } from './site-preview';
 import SiteApp from './site-app';
+import SiteEffects from './site-effects';
 import { CartButton, ShopCart, useShopCart } from './shop-cart';
+import type { Product } from './blocks/site-types';
 
 export default function PublicSite({
   draft,
@@ -22,7 +24,20 @@ export default function PublicSite({
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [cartOpen, setCartOpen] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState('');
+  const [toast, setToast] = useState<{ id: number; name: string } | null>(null);
   const { items, add, setQty, remove, clear } = useShopCart(slug);
+
+  // Kratka potvrda da je proizvod u korpi — nestaje sama.
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const addToCart = (product: Product) => {
+    add(product);
+    setToast({ id: Date.now(), name: product.name });
+  };
 
   const { count, total } = useMemo(() => {
     const catalog = Array.isArray(draft.products) ? draft.products : [];
@@ -143,14 +158,22 @@ export default function PublicSite({
 
   return (
     <>
-      <SitePreview
-        draft={draft}
-        onBooking={handleBooking}
-        bookingMessage={bookingMessage}
-        bookings={bookings}
-        variant="page"
-        onAddToCart={add}
-      />
+      <div data-site-root="">
+        <SitePreview
+          draft={draft}
+          onBooking={handleBooking}
+          bookingMessage={bookingMessage}
+          bookings={bookings}
+          variant="page"
+          onAddToCart={addToCart}
+        />
+      </div>
+      {toast && (
+        <div key={toast.id} role="status" className="site-toast">
+          <span aria-hidden="true" className="site-toast-check">✓</span>
+          <span><strong>{toast.name}</strong> — dodato u korpu</span>
+        </div>
+      )}
       {draft.products.length > 0 && (
         <>
           <CartButton count={count} total={total} accent={draft.accentColor} onOpen={openCart} />
@@ -168,6 +191,7 @@ export default function PublicSite({
           />
         </>
       )}
+      <SiteEffects />
       <SiteApp slug={slug} name={draft.businessName} accent={draft.accentColor} />
     </>
   );

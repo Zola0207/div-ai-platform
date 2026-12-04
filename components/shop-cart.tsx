@@ -192,9 +192,9 @@ export function ShopCart({
     }
   };
 
-  return <div className="fixed inset-0 z-[70] flex justify-end" role="dialog" aria-modal="true" aria-label="Korpa">
-    <button type="button" aria-label="Zatvori korpu" onClick={onClose} className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" />
-    <aside className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+  return <div className="fixed inset-0 z-[95] flex justify-end" role="dialog" aria-modal="true" aria-label="Korpa">
+    <button type="button" aria-label="Zatvori korpu" onClick={onClose} className="site-cart-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" />
+    <aside className="site-cart-panel relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
       <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
           <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">Porudžbina</p>
@@ -318,7 +318,7 @@ export function CartButton({ count, total, accent, onOpen }: {
     className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-3 text-[11px] font-black uppercase tracking-[0.14em] shadow-xl transition hover:scale-[1.02]"
     style={{ backgroundColor: p.accent, color: p.onAccent }}
   >
-    <span>Korpa ({count})</span>
+    <span key={count} className="site-count-pop">Korpa ({count})</span>
     <span className="opacity-80">{formatPrice(total)}</span>
   </button>;
 }

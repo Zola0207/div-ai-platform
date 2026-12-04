@@ -30,7 +30,7 @@ export default function PremiumLayout({ draft, bookings, onBooking, bookingMessa
     : 'site-font mx-auto min-h-[740px] max-w-[980px] overflow-hidden bg-[#12110f] shadow-lg';
 
   return <div className={wrapperClass} style={{ '--site-accent': p.accent, '--site-serif': 'var(--font-cormorant)' } as React.CSSProperties}>
-    <header className="border-b border-white/10">
+    <header data-site-header="" className="border-b border-white/10 bg-[#12110f]">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-5 sm:px-10">
         <a href="#site-top" className="flex items-center gap-3">
           <LogoMark draft={draft} rounded="rounded-none" size="sm" />
@@ -125,7 +125,7 @@ export default function PremiumLayout({ draft, bookings, onBooking, bookingMessa
       tone="dark"
     />}
 
-    {visible('gallery') && <section id="site-gallery" className="border-b border-white/10">
+    {visible('gallery') && <section id="site-gallery" data-site-gallery="" className="border-b border-white/10">
       <div className="mx-auto max-w-4xl px-6 py-14 sm:px-10">
         <div className="text-center">
           <p className="text-[9px] font-semibold uppercase tracking-[0.3em]" style={{ color: gold }}>Ambijent</p>
